@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { and, asc, eq } from "drizzle-orm";
 import { surveySchema, type Respondent, type Survey } from "@/lib/survey";
 import type { Person, TaskElement, Template, WorkConditions } from "@/lib/types";
@@ -27,12 +28,14 @@ function withGlobalIds(survey: Survey): Survey {
 
 /**
  * Loads a survey file. Everyone gets a pseudonym, and only pseudonyms are sent to the model.
- * Loading the same survey again keeps the numbers people already have.
+ * A new version of a survey keeps the numbers people already have; the same file again changes nothing.
  */
 export async function importSurvey(input: unknown): Promise<SurveyBundle> {
   const payload = withGlobalIds(surveySchema.parse(input));
   const db = await getDb();
   const surveyId = payload.id;
+  const stored = await db.query.surveys.findFirst({ where: eq(schema.surveys.id, surveyId) });
+  if (stored && isDeepStrictEqual(stored.payload, payload)) return loadSurvey(surveyId);
 
   const existing = await db.query.persons.findMany({ where: eq(schema.persons.surveyId, surveyId) });
   const ordinalOf = new Map(existing.map((p) => [p.id, p.ordinal]));
@@ -45,7 +48,7 @@ export async function importSurvey(input: unknown): Promise<SurveyBundle> {
   const row = { id: surveyId, name: payload.name, organization: payload.organization, payload, importedAt: nowIso() };
   await db.insert(schema.surveys).values(row).onConflictDoUpdate({ target: schema.surveys.id, set: row });
 
-  // Answers may have changed, so what was built from the old ones is no longer valid.
+  // The answers have changed, so what was built from the old ones is no longer valid.
   await db.delete(schema.extractions).where(eq(schema.extractions.surveyId, surveyId));
   await db.delete(schema.templates).where(eq(schema.templates.surveyId, surveyId));
   await db.delete(schema.persons).where(eq(schema.persons.surveyId, surveyId));

@@ -207,31 +207,42 @@ Blockers (JSON):
 
 // ───────────────────────── 4. draft of the process ─────────────────────────
 
-export const processDraftSchema = z.object({
-  processName: z.string(),
-  lanes: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      kind: z.enum(["human", "agent", "external"]),
-      roleTemplateId: z.string().nullable(),
-    }),
-  ),
-  nodes: z.array(
-    z.object({
-      id: z.string(),
-      type: z.enum(["start", "end", "task", "xor", "and"]),
-      name: z.string(),
-      laneId: z.string(),
-      templateId: z.string().nullable(),
-      executor: z.enum(["human", "agent", "system"]).nullable(),
-      hypothesis: z.boolean(),
-    }),
-  ),
-  flows: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().nullable(), confidence: provenance })),
-  leftOut: z.array(z.string()),
-  notes: z.array(z.string()),
-});
+export const processDraftSchema = z
+  .object({
+    processName: z.string(),
+    lanes: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        kind: z.enum(["human", "agent", "external"]),
+        roleTemplateId: z.string().nullable(),
+      }),
+    ),
+    nodes: z.array(
+      z.object({
+        id: z.string(),
+        type: z.enum(["start", "end", "task", "xor", "and"]),
+        name: z.string(),
+        laneId: z.string(),
+        templateId: z.string().nullable(),
+        executor: z.enum(["human", "agent", "system"]).nullable(),
+        hypothesis: z.boolean(),
+      }),
+    ),
+    flows: z.array(z.object({ from: z.string(), to: z.string(), label: z.string().nullable(), confidence: provenance })),
+    leftOut: z.array(z.string()),
+    notes: z.array(z.string()),
+  })
+  // The strict JSON schema cannot express this: the answer is checked on arrival and asked for again when it fails.
+  .superRefine(({ nodes, flows }, ctx) => {
+    const starts = nodes.filter((n) => n.type === "start").length;
+    if (starts !== 1) ctx.addIssue({ code: "custom", path: ["nodes"], message: `has ${starts} start events instead of one` });
+    const ids = new Set(nodes.map((n) => n.id));
+    for (const { from, to } of flows) {
+      const missing = [from, to].find((id) => !ids.has(id));
+      if (missing !== undefined) ctx.addIssue({ code: "custom", path: ["flows"], message: `refer to “${missing}”, which is not a step` });
+    }
+  });
 
 const processDraft: PromptDef<typeof processDraftSchema> = {
   key: "process_draft",

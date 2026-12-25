@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { RotateCcw, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, useFetch } from "@/lib/api";
-import { PageTitle } from "./Shell";
+import { KeylessNote, PageTitle } from "./Shell";
 import { Button, Chip, ErrorNote, Field, Input, Modal, Spinner, Textarea, formatDate } from "./ui";
 
 type PromptItem = {
@@ -86,14 +86,14 @@ export function PromptsPage() {
               </button>
             ))}
           </nav>
-          <PromptEditor key={current.key} prompt={current} onSaved={list.reload} />
+          <PromptEditor key={current.key} prompt={current} recorded={list.data.mode === "recorded"} onSaved={list.reload} />
         </div>
       )}
     </>
   );
 }
 
-function PromptEditor({ prompt, onSaved }: { prompt: PromptItem; onSaved: () => Promise<void> }) {
+function PromptEditor({ prompt, recorded, onSaved }: { prompt: PromptItem; recorded: boolean; onSaved: () => Promise<void> }) {
   const [system, setSystem] = useState(prompt.system);
   const [user, setUser] = useState(prompt.user);
   const [note, setNote] = useState("");
@@ -110,6 +110,8 @@ function PromptEditor({ prompt, onSaved }: { prompt: PromptItem; onSaved: () => 
   }, [prompt.system, prompt.user]);
 
   const dirty = system !== prompt.system || user !== prompt.user;
+  const defaults = meta.data?.defaults;
+  const isDefault = system === defaults?.system && user === defaults?.user;
 
   async function save() {
     setSaving(true);
@@ -156,22 +158,28 @@ function PromptEditor({ prompt, onSaved }: { prompt: PromptItem; onSaved: () => 
           {error && <ErrorNote>{error}</ErrorNote>}
           <div className="flex flex-wrap items-center gap-2">
             <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What changed, for the version history" className="max-w-[340px]" />
-            <Button variant="primary" onClick={save} disabled={!dirty || saving} icon={saving ? <Spinner /> : <Save size={14} />}>
+            <Button
+              variant="primary"
+              onClick={save}
+              disabled={!dirty || saving || (recorded && !isDefault)}
+              icon={saving ? <Spinner /> : <Save size={14} />}
+            >
               Save as version {prompt.version + 1}
             </Button>
-            {meta.data && (system !== meta.data.defaults.system || user !== meta.data.defaults.user) && (
+            {defaults && !isDefault && (
               <Button
                 variant="ghost"
                 icon={<RotateCcw size={14} />}
                 onClick={() => {
-                  setSystem(meta.data!.defaults.system);
-                  setUser(meta.data!.defaults.user);
+                  setSystem(defaults.system);
+                  setUser(defaults.user);
                 }}
               >
                 Restore the default text
               </Button>
             )}
           </div>
+          <KeylessNote>Recorded answers fit only the default prompts, so an edit cannot be saved.</KeylessNote>
         </div>
       </div>
 

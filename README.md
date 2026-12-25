@@ -34,13 +34,14 @@ the file format, and [data/sample-survey.json](data/sample-survey.json) is a com
 
 ![A colleague checks the diagram step by step](docs/review.png)
 
-The prompts are open on the Prompts page. An edit becomes a new version, and every call is logged with its input and answer.
+The prompts are open on the Prompts page. An edit becomes a new version, and every call is logged with its input and answer. Saving an
+edit takes an API key, because recorded answers fit only the default prompts.
 
 ## What is not left to the model
 
 - **Numbers.** Averages, time shares and the severity of a blocker are computed from the ratings by code.
 - **Completeness.** Every task lands in exactly one template and every person in exactly one role, even when the model forgets,
-  repeats or invents something.
+  repeats or invents something. When a call about a person fails, the result says so, and the person can be processed again.
 - **Quotes.** A quote that is not in the person's own comment is dropped.
 - **Certainty.** The model has to say which links follow from the surveys and which are its guesses. Guesses are dashed on the
   diagram until the author clears the mark.
@@ -49,7 +50,7 @@ The prompts are open on the Prompts page. An edit becomes a new version, and eve
   inside an answer does reach the model.
 
 Answers are requested with a strict JSON schema and checked against it again on arrival. An answer that does not fit is asked for
-again, three attempts in total.
+again, three attempts in total. So is a draft without a start or with a link to a step that does not exist.
 
 ## Code
 
@@ -65,8 +66,9 @@ again, three attempts in total.
 Next.js 15, React 19, Drizzle with SQLite, Zod, Tailwind CSS 4.
 
 `pnpm check` runs the type check, the tests and the build. The tests take the sample through the whole pipeline on recorded
-answers, then do it again with broken ones. A recorded answer belongs to an exact prompt and input. After editing the sample or a
-prompt in the code, run `pnpm record` to ask the model again, or `pnpm record --rehash` to keep the present answers.
+answers, then do it again with broken ones. A recorded answer belongs to an exact prompt and input; only the name of the diagram may
+differ. After editing the sample or a prompt in the code, run `pnpm record` to ask the model again, or `pnpm record --rehash` to keep
+the present answers.
 
 ## Limits
 

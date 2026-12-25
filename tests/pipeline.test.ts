@@ -3,20 +3,25 @@ import { test } from "node:test";
 import { bpmnXmlToGraph } from "../src/lib/bpmn/xml-to-graph";
 import type { Survey } from "../src/lib/survey";
 import type { Template } from "../src/lib/types";
+import { getDb } from "../src/server/db";
 import { replay } from "../src/server/llm/recorded";
 import type { LlmRequest } from "../src/server/llm/request";
 import { setAnswerer } from "../src/server/llm/run";
 import { runDemo } from "../src/server/pipeline/demo";
+import { generateDraft } from "../src/server/pipeline/draft";
 import { runExtraction } from "../src/server/pipeline/extract";
-import { getProcess } from "../src/server/pipeline/processes";
-import { listComments } from "../src/server/pipeline/reviews";
-import { importSurvey, loadTemplates } from "../src/server/pipeline/surveys";
+import { createProcess, getProcess } from "../src/server/pipeline/processes";
+import { listComments, listReviews } from "../src/server/pipeline/reviews";
+import { importSurvey, loadSurvey, loadTemplates } from "../src/server/pipeline/surveys";
 import { readSample, silentJob, useTempDatabase } from "./helpers";
 
 useTempDatabase();
 
 const ofKind = <K extends Template["kind"]>(templates: Template[], kind: K) =>
   templates.filter((t): t is Extract<Template, { kind: K }> => t.kind === kind);
+
+const says = (answer: unknown) => ({ text: JSON.stringify(answer), inputTokens: null, outputTokens: null });
+const nothingMerged = { taskTemplates: [], roleTemplates: [], blockerTemplates: [] };
 
 test("the sample goes from the survey to an analysed diagram, and names never reach the model", async () => {
   const survey = readSample() as Survey;
@@ -114,4 +119,96 @@ test("one failed answer does not stop the others", async () => {
   assert.equal(result.people, 5);
   assert.equal(result.failures.length, 1);
   assert.match(result.failures[0]!, /Employee 2, conditions: the model is down/);
+});
+
+test("processing some of the people keeps the others in the library", async () => {
+  const before = await loadTemplates("quillfeather-2026");
+  const { persons } = await loadSurvey("quillfeather-2026");
+  const requests: LlmRequest[] = [];
+  setAnswerer((request) => {
+    requests.push(request);
+    return replay(request);
+  });
+  await runExtraction("quillfeather-2026", { personIds: persons.slice(1).map((p) => p.id), force: true }, silentJob);
+  setAnswerer(null);
+  assert.ok(!requests.some((r) => r.about === "Employee 1"), "only the selected people are sent again");
+  assert.deepEqual(await loadTemplates("quillfeather-2026"), before);
+});
+
+test("a failed call leaves the earlier result in place", async () => {
+  const before = await loadTemplates("quillfeather-2026");
+  setAnswerer((request) => {
+    if (request.key === "task_elements" && request.about === "Employee 4") throw new Error("the model is down");
+    return replay(request);
+  });
+  const result = await runExtraction("quillfeather-2026", { force: true }, silentJob);
+  setAnswerer(null);
+  assert.deepEqual(result.failures, ["Employee 4, tasks: the model is down"]);
+  assert.deepEqual(await loadTemplates("quillfeather-2026"), before);
+});
+
+test("a task the model skips stays in the library as the person wrote it", async () => {
+  const survey = readSample() as Survey;
+  await importSurvey({ ...survey, id: "skipped" });
+  setAnswerer(async (request) => {
+    if (request.key === "merge_templates") return says(nothingMerged);
+    if (request.key === "work_conditions") return says({ blockers: [], energizers: [], drainers: [] });
+    const answer = JSON.parse((await replay(request)).text);
+    if (request.about === "Employee 1") answer.elements.shift();
+    return says(answer);
+  });
+  await runExtraction("skipped", {}, silentJob);
+  setAnswerer(null);
+
+  const tasks = ofKind(await loadTemplates("skipped"), "task");
+  assert.equal(tasks.length, survey.respondents.flatMap((r) => r.tasks).length);
+  const skipped = survey.respondents.find((r) => r.position === "Accountant")!.tasks[0]!;
+  const kept = tasks.find((t) => t.title === skipped.name)!;
+  assert.equal(kept.data.summary, skipped.description);
+  assert.equal(kept.data.avgTimeShare, skipped.share);
+});
+
+test("the same file again keeps the library, a changed one starts it over", async () => {
+  const survey = { ...(readSample() as Survey), id: "again" };
+  await importSurvey(survey);
+  setAnswerer(async (request) => (request.key === "merge_templates" ? says(nothingMerged) : replay(request)));
+  await runExtraction("again", {}, silentJob);
+  setAnswerer(null);
+  const before = await loadTemplates("again");
+  assert.ok(before.length > 0);
+
+  await importSurvey(survey);
+  assert.deepEqual(await loadTemplates("again"), before);
+
+  await importSurvey({ ...survey, name: "Another week" });
+  assert.deepEqual(await loadTemplates("again"), []);
+});
+
+test("a draft without a start or with a link to nowhere is asked for again and never saved", async () => {
+  process.env.LLM_RETRY_DELAY_MS = "0";
+  const diagram = await createProcess({ name: "Wholesale order", surveyId: "quillfeather-2026" });
+  let calls = 0;
+  setAnswerer(async (request) => {
+    const answer = JSON.parse((await replay(request)).text);
+    if (++calls === 2) answer.flows[0].to = "N99";
+    else answer.nodes.find((n: { type: string }) => n.type === "start").type = "task";
+    return says(answer);
+  });
+  await assert.rejects(generateDraft(diagram.id, {}), /nodes has 0 start events instead of one/);
+  setAnswerer(null);
+  assert.equal(calls, 3);
+  assert.equal((await getProcess(diagram.id)).xml, diagram.xml);
+
+  const errors = (await (await getDb()).query.llmRuns.findMany()).flatMap((r) => (r.promptKey === "process_draft" ? (r.error ?? []) : []));
+  assert.ok(errors.some((e) => e.endsWith("flows refer to “N99”, which is not a step")));
+});
+
+test("with a key the sample also gets a review link, without the comments on the recorded draft", async () => {
+  process.env.OPENAI_API_KEY = "unused";
+  setAnswerer(replay);
+  const { processId } = await runDemo(silentJob);
+  setAnswerer(null);
+  delete process.env.OPENAI_API_KEY;
+  assert.equal((await listReviews(processId)).length, 1);
+  assert.deepEqual(await listComments(processId), []);
 });

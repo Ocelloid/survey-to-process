@@ -6,7 +6,7 @@ import { getDb } from "../src/server/db";
 import { toStrictJsonSchema } from "../src/server/llm/json-schema";
 import { runPrompt } from "../src/server/llm/run";
 import { PROMPT_LIST } from "../src/server/prompts/defs";
-import { savePrompt } from "../src/server/prompts/store";
+import { getPrompt, listPromptVersions, savePrompt } from "../src/server/prompts/store";
 import { useTempDatabase } from "./helpers";
 
 useTempDatabase();
@@ -83,6 +83,11 @@ test("an edited prompt is stored as a new version and used by the next call", as
   assert.equal((await ask()).promptVersion, 2);
   assert.equal(seen[0]!.body.messages[0].content, "Find what gets in the way of this work.");
   assert.equal(seen[0]!.body.messages[1].content, "Employee 1");
+});
+
+test("first calls made at once store the default text as one version", async () => {
+  await Promise.all(Array.from({ length: 4 }, () => getPrompt("task_elements")));
+  assert.deepEqual((await listPromptVersions("task_elements")).map((v) => v.version), [1]);
 });
 
 test("answer schemas follow the strict mode: every property is required and extra ones are forbidden", () => {

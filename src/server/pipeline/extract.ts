@@ -31,6 +31,21 @@ const SEVERITY_RANK = { low: 0, medium: 1, high: 2 } as const;
 /** Short task ids for the model: fewer tokens and fewer copying mistakes. */
 const alias = (i: number) => `t${i + 1}`;
 
+/** A task the model has skipped: only what the person wrote, with nothing added. */
+const asWritten = (t: SurveyTask): TaskElement => ({
+  taskId: t.id,
+  title: t.name,
+  action: "",
+  object: "",
+  summary: t.description ?? "",
+  trigger: null,
+  inputs: [],
+  outputs: [],
+  counterparties: [],
+  tools: [],
+  automation: { level: "none", rationale: "Not assessed: the model skipped this task." },
+});
+
 async function extractTasks(bundle: SurveyBundle, person: Person): Promise<TaskElement[]> {
   const { tasks } = respondentOf(bundle, person.id);
   const { data, promptVersion } = await runPrompt(
@@ -57,7 +72,7 @@ async function extractTasks(bundle: SurveyBundle, person: Person): Promise<TaskE
     const taskId = idOf.get(el.taskId);
     if (taskId && !elements.has(taskId)) elements.set(taskId, { ...el, taskId });
   }
-  const result = [...elements.values()];
+  const result = tasks.map((t) => elements.get(t.id) ?? asWritten(t));
   await saveExtraction(bundle.id, person.id, "task_elements", promptVersion, result);
   return result;
 }
@@ -291,6 +306,7 @@ export function buildTemplates(
 
 // ───────────────────────── the whole run ─────────────────────────
 
+/** `personIds`: whom to process now, everyone when empty. `force`: send their answers again. */
 export type ExtractOptions = { personIds?: string[]; force?: boolean };
 
 export type ExtractResult = { people: number; tasks: number; roles: number; blockers: number; failures: string[] };
@@ -300,12 +316,10 @@ export async function runExtraction(surveyId: string, options: ExtractOptions, j
   const selected = options.personIds?.length
     ? bundle.persons.filter((p) => options.personIds!.includes(p.id))
     : bundle.persons;
-  const done = await loadExtractions(surveyId);
-  const elements = options.force ? new Map<string, TaskElement[]>() : done.elements;
-  const conditions = options.force ? new Map<string, WorkConditions>() : done.conditions;
-
-  const needTasks = selected.filter((p) => p.hasTasks && !elements.has(p.id));
-  const needConditions = selected.filter((p) => p.hasConditions && !conditions.has(p.id));
+  // Results that are already there stay until new ones replace them, so a failed call loses nothing.
+  const { elements, conditions } = await loadExtractions(surveyId);
+  const needTasks = selected.filter((p) => p.hasTasks && (options.force || !elements.has(p.id)));
+  const needConditions = selected.filter((p) => p.hasConditions && (options.force || !conditions.has(p.id)));
   await job.setTotal(needTasks.length + needConditions.length + 1);
   const failures: string[] = [];
 
@@ -321,7 +335,8 @@ export async function runExtraction(surveyId: string, options: ExtractOptions, j
   r1.forEach((r, i) => !r.ok && failures.push(`${needTasks[i]!.pseudonym}, tasks: ${r.error}`));
   r2.forEach((r, i) => !r.ok && failures.push(`${needConditions[i]!.pseudonym}, conditions: ${r.error}`));
 
-  const included = selected.filter((p) => elements.get(p.id)?.length);
+  // The library covers everyone processed so far, not only the people selected this time.
+  const included = bundle.persons.filter((p) => elements.get(p.id)?.length);
   if (!included.length) {
     throw new Error(failures[0] ?? "None of the selected people described their tasks");
   }

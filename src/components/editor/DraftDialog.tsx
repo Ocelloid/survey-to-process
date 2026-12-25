@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, useJob } from "@/lib/api";
+import { KeylessNote } from "../Shell";
 import { peopleCount, type RoleT } from "../templates";
 import { Button, ErrorNote, Field, Input, JobProgress, Modal, Spinner, Textarea, plural } from "../ui";
 import type { EditorApi } from "./Editor";
@@ -171,6 +172,7 @@ export function DraftDialog({ api: ed, onClose }: { api: EditorApi; onClose: () 
             clears the previous analysis. Comments from colleagues stay but may lose their link to steps.
           </ErrorNote>
         )}
+        <KeylessNote>Only the sample can be drafted, with every role selected and both fields empty.</KeylessNote>
         <JobProgress job={job.job} running={job.running} />
         {loadError && <ErrorNote>The draft is built but did not open: {loadError}. Refresh the page: the diagram is saved.</ErrorNote>}
       </div>

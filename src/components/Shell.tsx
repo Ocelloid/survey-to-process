@@ -35,9 +35,17 @@ const NAV = [
   { href: "/prompts", label: "Prompts", match: (p: string) => p.startsWith("/prompts") },
 ];
 
+const useAnswerSource = () => useFetch<{ mode: "live" | "recorded"; model: string }>("/api/status").data;
+
+/** What cannot be done without an API key. Shown next to the button, so that it is known before the click. */
+export function KeylessNote({ children }: { children: ReactNode }) {
+  if (useAnswerSource()?.mode !== "recorded") return null;
+  return <p className="text-[12px] leading-snug text-ink-faint">No API key is set. {children}</p>;
+}
+
 /** Tells where the answers come from, so that recorded ones are not taken for live ones. */
 function AnswerSource() {
-  const { data } = useFetch<{ mode: "live" | "recorded"; model: string }>("/api/status");
+  const data = useAnswerSource();
   if (!data) return null;
   const recorded = data.mode === "recorded";
   return (

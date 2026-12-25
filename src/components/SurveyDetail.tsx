@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { api, useFetch, useJob } from "@/lib/api";
 import type { Person, Template } from "@/lib/types";
-import { PageTitle } from "./Shell";
+import { KeylessNote, PageTitle } from "./Shell";
 import { BlockerCard, PersonCard, RoleCard, TaskCard, peopleCount, type BlockerT, type PersonT, type RoleT, type TaskT } from "./templates";
 import { Button, Chip, EmptyState, ErrorNote, JobProgress, Segmented, Spinner, plural } from "./ui";
 
@@ -119,8 +119,12 @@ export function SurveyDetail({ surveyId }: { surveyId: string }) {
             </div>
             <p className="mt-1 text-[13px] leading-snug text-ink-soft">
               {peopleCount(chosen.length)} selected. This takes {calls} model {plural(calls, "call", "calls")}: one
-              per unprocessed questionnaire and one to merge them. Answers that are already processed are not sent again.
+              per unprocessed questionnaire and one to merge them. Answers that are already processed are not sent again, and
+              everyone processed so far stays in the library.
             </p>
+            <div className="mt-1.5">
+              <KeylessNote>Only the bundled sample can be processed, with everyone selected.</KeylessNote>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {templates.length > 0 && (

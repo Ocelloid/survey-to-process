@@ -49,24 +49,20 @@ export async function runDemo(job: JobCtx): Promise<{ processId: string; surveyI
   });
 
   await job.progress(0, "Loading the sample survey");
-  const sampleId = (JSON.parse(await fs.readFile(SAMPLE_FILE, "utf8")) as { id: string }).id;
+  const { id: surveyId } = await loadSample();
   // Templates that are already there are kept: diagrams drawn earlier refer to them.
-  if (!(await loadTemplates(sampleId)).length) {
-    await loadSample();
-    await runExtraction(sampleId, {}, step(1));
-  }
+  if (!(await loadTemplates(surveyId)).length) await runExtraction(surveyId, {}, step(1));
 
   await job.progress(2, "Drafting the process");
-  const process = await createProcess({ name: "Wholesale order", surveyId: sampleId });
+  const process = await createProcess({ name: "Wholesale order", surveyId });
   await generateDraft(process.id, {});
-
+  const review = await createReview(process.id);
   if (env.llm.mode === "recorded") {
-    const review = await createReview(process.id);
     for (const c of SAMPLE_COMMENTS) await addComment({ ...c, processId: process.id, reviewId: review.id });
   }
 
   await job.progress(3, "Analysing the process");
   await analyzeProcess(process.id);
   await job.progress(STEPS, "Done");
-  return { processId: process.id, surveyId: sampleId };
+  return { processId: process.id, surveyId };
 }

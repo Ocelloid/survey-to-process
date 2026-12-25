@@ -4,6 +4,7 @@ import { AlertTriangle, Bot, Cpu, GitMerge, Maximize2, Scissors, ShieldAlert, Sp
 import { useState } from "react";
 import { api, useJob } from "@/lib/api";
 import type { Recommendation } from "@/lib/types";
+import { KeylessNote } from "../Shell";
 import { Button, Chip, EmptyState, JobProgress, Spinner, formatDate } from "../ui";
 import type { EditorApi } from "./Editor";
 import { kindOf } from "./studio";
@@ -80,6 +81,7 @@ export function AnalysisPanel({ api: ed }: { api: EditorApi }) {
         </Button>
         {analysis && <div className="mt-1.5 text-[11.5px] text-ink-faint">Last analysis: {formatDate(analysis.createdAt)}</div>}
       </div>
+      <KeylessNote>Only the sample can be analysed, while its steps and links stay as drafted.</KeylessNote>
       <JobProgress job={job.job} running={job.running} />
 
       {!analysis && !job.running && (

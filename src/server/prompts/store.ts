@@ -16,15 +16,11 @@ export async function getPrompt(key: PromptKey): Promise<StoredPrompt> {
     .insert(schema.prompts)
     .values({ key, version: 1, system: def.system, user: def.user, updatedAt: now })
     .onConflictDoNothing();
-  await db.insert(schema.promptVersions).values({
-    id: nanoid(),
-    key,
-    version: 1,
-    system: def.system,
-    user: def.user,
-    note: "Default text",
-    createdAt: now,
-  });
+  // People are processed in parallel, so several first calls may get here at once: the id keeps one row.
+  await db
+    .insert(schema.promptVersions)
+    .values({ id: `${key}:1`, key, version: 1, system: def.system, user: def.user, note: "Default text", createdAt: now })
+    .onConflictDoNothing();
   return { key, version: 1, system: def.system, user: def.user, updatedAt: now };
 }
 
