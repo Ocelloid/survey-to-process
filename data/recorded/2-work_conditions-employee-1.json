@@ -1,0 +1,24 @@
+{
+  "prompt": "work_conditions",
+  "about": "Employee 1",
+  "fingerprint": "9f0b4eff91c4d4b5",
+  "answer": {
+    "blockers": [
+      {
+        "conditionId": "tools",
+        "title": "Two documents disagree about the weight",
+        "quote": "The weights in the delivery note and in the order sheet often differ",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      }
+    ],
+    "energizers": [
+      "Seeing the whole business on one page"
+    ],
+    "drainers": [
+      "Reminding the same people about money",
+      "Looking for the right weight by hand"
+    ]
+  }
+}

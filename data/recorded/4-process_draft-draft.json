@@ -1,0 +1,264 @@
+{
+  "prompt": "process_draft",
+  "about": "Draft",
+  "fingerprint": "2ccab8342d456b14",
+  "answer": {
+    "processName": "Wholesale order: from request to invoice",
+    "lanes": [
+      {
+        "id": "L1",
+        "name": "Café",
+        "kind": "external",
+        "roleTemplateId": null
+      },
+      {
+        "id": "L2",
+        "name": "Order Manager",
+        "kind": "human",
+        "roleTemplateId": "R1"
+      },
+      {
+        "id": "L3",
+        "name": "Roaster",
+        "kind": "human",
+        "roleTemplateId": "R2"
+      },
+      {
+        "id": "L4",
+        "name": "Warehouse Lead",
+        "kind": "human",
+        "roleTemplateId": "R3"
+      },
+      {
+        "id": "L5",
+        "name": "Accountant",
+        "kind": "human",
+        "roleTemplateId": "R4"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "N1",
+        "type": "start",
+        "name": "A café sends an order",
+        "laneId": "L1",
+        "templateId": null,
+        "executor": null,
+        "hypothesis": false
+      },
+      {
+        "id": "N2",
+        "type": "task",
+        "name": "Enter the wholesale order",
+        "laneId": "L2",
+        "templateId": "T1",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N3",
+        "type": "xor",
+        "name": "Are all details there?",
+        "laneId": "L2",
+        "templateId": null,
+        "executor": null,
+        "hypothesis": false
+      },
+      {
+        "id": "N4",
+        "type": "task",
+        "name": "Clarify missing details",
+        "laneId": "L2",
+        "templateId": "T2",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N5",
+        "type": "task",
+        "name": "Plan the roast",
+        "laneId": "L3",
+        "templateId": "T3",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N6",
+        "type": "task",
+        "name": "Roast the batch",
+        "laneId": "L3",
+        "templateId": "T4",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N7",
+        "type": "task",
+        "name": "Taste the batch",
+        "laneId": "L3",
+        "templateId": "T5",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N8",
+        "type": "xor",
+        "name": "Does the batch match the reference?",
+        "laneId": "L3",
+        "templateId": null,
+        "executor": null,
+        "hypothesis": false
+      },
+      {
+        "id": "N9",
+        "type": "task",
+        "name": "Agree on a new delivery date",
+        "laneId": "L2",
+        "templateId": "T9",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N10",
+        "type": "task",
+        "name": "Pack the order",
+        "laneId": "L4",
+        "templateId": "T6",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N11",
+        "type": "task",
+        "name": "Book the courier",
+        "laneId": "L4",
+        "templateId": "T7",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N12",
+        "type": "task",
+        "name": "Issue the invoice",
+        "laneId": "L5",
+        "templateId": "T8",
+        "executor": "human",
+        "hypothesis": false
+      },
+      {
+        "id": "N13",
+        "type": "end",
+        "name": "Shipped and invoiced",
+        "laneId": "L5",
+        "templateId": null,
+        "executor": null,
+        "hypothesis": false
+      }
+    ],
+    "flows": [
+      {
+        "from": "N1",
+        "to": "N2",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N2",
+        "to": "N3",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N3",
+        "to": "N5",
+        "label": "yes",
+        "confidence": "inferred"
+      },
+      {
+        "from": "N3",
+        "to": "N4",
+        "label": "no",
+        "confidence": "stated"
+      },
+      {
+        "from": "N4",
+        "to": "N3",
+        "label": null,
+        "confidence": "inferred"
+      },
+      {
+        "from": "N5",
+        "to": "N6",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N6",
+        "to": "N7",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N7",
+        "to": "N8",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N8",
+        "to": "N10",
+        "label": "yes",
+        "confidence": "inferred"
+      },
+      {
+        "from": "N8",
+        "to": "N9",
+        "label": "no",
+        "confidence": "stated"
+      },
+      {
+        "from": "N9",
+        "to": "N5",
+        "label": null,
+        "confidence": "inferred"
+      },
+      {
+        "from": "N10",
+        "to": "N11",
+        "label": null,
+        "confidence": "inferred"
+      },
+      {
+        "from": "N11",
+        "to": "N12",
+        "label": null,
+        "confidence": "stated"
+      },
+      {
+        "from": "N12",
+        "to": "N13",
+        "label": null,
+        "confidence": "stated"
+      }
+    ],
+    "leftOut": [
+      "Answer questions about order status",
+      "Win a new café",
+      "Prepare the sales summary",
+      "Update the price list",
+      "Order green coffee",
+      "Train the assistant",
+      "Count the stock",
+      "Handle the return",
+      "Remind about late payments",
+      "Issue a credit note",
+      "Prepare the monthly report"
+    ],
+    "notes": [
+      "Who tells the roaster that an order is complete: the order manager, or does the roaster look into the order sheet?",
+      "Is the courier booked after packing or before it?",
+      "Who decides which order goes first when several are urgent?",
+      "Is a failed batch always roasted again, or can the café take another coffee?"
+    ]
+  }
+}

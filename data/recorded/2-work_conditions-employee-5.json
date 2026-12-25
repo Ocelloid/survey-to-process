@@ -1,0 +1,35 @@
+{
+  "prompt": "work_conditions",
+  "about": "Employee 5",
+  "fingerprint": "0e9f0e9bc9216d2d",
+  "answer": {
+    "blockers": [
+      {
+        "conditionId": "tools",
+        "title": "The state of an order is not visible",
+        "quote": "The order sheet does not show where an order is",
+        "relatedTaskIds": [
+          "t1",
+          "t4"
+        ]
+      },
+      {
+        "conditionId": "growth",
+        "title": "Orders leave no time for new cafés",
+        "quote": "I would like more time with new cafés, but orders eat the day",
+        "relatedTaskIds": [
+          "t1",
+          "t3"
+        ]
+      }
+    ],
+    "energizers": [
+      "Talking to new cafés",
+      "Thanks from regular cafés"
+    ],
+    "drainers": [
+      "Learning about delays last",
+      "Walking to the roastery to ask about an order"
+    ]
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "prompt": "task_elements",
+  "about": "Employee 5",
+  "fingerprint": "6506f9aeb4335d1f",
+  "answer": {
+    "elements": [
+      {
+        "taskId": "t1",
+        "title": "Enter the wholesale order",
+        "action": "enters",
+        "object": "a wholesale order",
+        "summary": "Reads orders from email, phone and chat and types them into the order sheet.",
+        "trigger": {
+          "text": "A café sends an order",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Order from the café",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Order in the order sheet",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "from",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [
+          "Email",
+          "Phone",
+          "Chat",
+          "Order sheet"
+        ],
+        "automation": {
+          "level": "partial",
+          "rationale": "An agent can read a message and fill in the fields; an order by phone still needs a person."
+        }
+      },
+      {
+        "taskId": "t2",
+        "title": "Clarify the unclear order",
+        "action": "clarifies",
+        "object": "an incomplete order",
+        "summary": "Writes to the café about the missing grind, bag size or date and waits for the answer.",
+        "trigger": {
+          "text": "Something is missing in the order",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Incomplete order",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Complete order",
+            "provenance": "inferred"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "both",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "An agent can ask the standard questions; a person steps in when the answer is unclear."
+        }
+      },
+      {
+        "taskId": "t3",
+        "title": "Win a new café",
+        "action": "wins",
+        "object": "a new café",
+        "summary": "Visits cafés, brings samples, learns what they brew on and agrees on the first order.",
+        "trigger": null,
+        "inputs": [
+          {
+            "text": "Samples",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "First order",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "New café",
+            "direction": "both",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "none",
+          "rationale": "This is a personal conversation, and the deal depends on trust."
+        }
+      },
+      {
+        "taskId": "t4",
+        "title": "Agree on a new delivery date",
+        "action": "agrees on",
+        "object": "a new delivery date",
+        "summary": "Calls the café when a batch fails or runs late and settles a new date.",
+        "trigger": {
+          "text": "A batch fails or runs late",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "News about the delay",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "New delivery date",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "both",
+            "provenance": "stated"
+          },
+          {
+            "who": "Roastery",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [
+          "Phone"
+        ],
+        "automation": {
+          "level": "none",
+          "rationale": "Bad news is better heard from a person who can offer a way out."
+        }
+      },
+      {
+        "taskId": "t5",
+        "title": "Prepare the sales summary",
+        "action": "prepares",
+        "object": "a monthly sales summary",
+        "summary": "Collects the totals per café and sends them to the owner.",
+        "trigger": {
+          "text": "Once a month",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Orders for the month",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Sales summary",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Owner",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "full",
+          "rationale": "These are sums over the order sheet."
+        }
+      }
+    ]
+  }
+}

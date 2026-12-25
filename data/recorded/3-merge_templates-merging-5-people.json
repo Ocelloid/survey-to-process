@@ -1,0 +1,383 @@
+{
+  "prompt": "merge_templates",
+  "about": "Merging 5 people",
+  "fingerprint": "580345594e64bb28",
+  "answer": {
+    "taskTemplates": [
+      {
+        "id": "T1",
+        "title": "Enter the wholesale order",
+        "action": "enters",
+        "object": "a wholesale order",
+        "summary": "Reads an order that came by email, phone or chat and types it into the order sheet; one of the two people also types it into the invoicing program.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Orders that come as text can be entered by an agent; orders by phone and odd cases stay with a person."
+        },
+        "memberKeys": [
+          "5.1",
+          "3.1"
+        ]
+      },
+      {
+        "id": "T2",
+        "title": "Clarify missing details",
+        "action": "clarifies",
+        "object": "an incomplete order",
+        "summary": "Asks the café for the grind, the bag size or the date and holds the order until the answer.",
+        "automation": {
+          "level": "partial",
+          "rationale": "An agent can notice the gap and ask the standard question; a person handles unclear answers."
+        },
+        "memberKeys": [
+          "5.2",
+          "3.2"
+        ]
+      },
+      {
+        "id": "T3",
+        "title": "Plan the roast",
+        "action": "plans",
+        "object": "batches to roast",
+        "summary": "Decides in the evening which batches to roast and in what order.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can group orders into batches; the sequence depends on the roaster's experience."
+        },
+        "memberKeys": [
+          "2.1"
+        ]
+      },
+      {
+        "id": "T4",
+        "title": "Roast the batch",
+        "action": "roasts",
+        "object": "a batch of coffee",
+        "summary": "Roasts by profile and records temperature and time.",
+        "automation": {
+          "level": "none",
+          "rationale": "The roaster watches and listens to the coffee and changes the heat on the spot."
+        },
+        "memberKeys": [
+          "2.2"
+        ]
+      },
+      {
+        "id": "T5",
+        "title": "Taste the batch",
+        "action": "tastes",
+        "object": "a roasted batch",
+        "summary": "Cups every batch and decides whether it matches the reference.",
+        "automation": {
+          "level": "none",
+          "rationale": "Taste is judged by a person."
+        },
+        "memberKeys": [
+          "2.3"
+        ]
+      },
+      {
+        "id": "T6",
+        "title": "Pack the order",
+        "action": "packs",
+        "object": "an order",
+        "summary": "Weighs, grinds when asked, packs and labels the coffee.",
+        "automation": {
+          "level": "none",
+          "rationale": "This is manual work with the goods."
+        },
+        "memberKeys": [
+          "4.1"
+        ]
+      },
+      {
+        "id": "T7",
+        "title": "Book the courier",
+        "action": "books",
+        "object": "a courier",
+        "summary": "Fills in the courier's form with the address, the weight and the number of boxes.",
+        "automation": {
+          "level": "full",
+          "rationale": "Every field is known from the order, so a program can fill in the form."
+        },
+        "memberKeys": [
+          "4.2"
+        ]
+      },
+      {
+        "id": "T8",
+        "title": "Issue the invoice",
+        "action": "issues",
+        "object": "an invoice for a shipped order",
+        "summary": "Turns the delivery note into an invoice on the day the order leaves.",
+        "automation": {
+          "level": "full",
+          "rationale": "The data is already in the delivery note, and the rule is always the same."
+        },
+        "memberKeys": [
+          "1.1"
+        ]
+      },
+      {
+        "id": "T9",
+        "title": "Agree on a new delivery date",
+        "action": "agrees on",
+        "object": "a new delivery date",
+        "summary": "Calls the café when a batch fails or runs late and settles a new date.",
+        "automation": {
+          "level": "none",
+          "rationale": "Bad news is better heard from a person who can offer a way out."
+        },
+        "memberKeys": [
+          "5.4"
+        ]
+      },
+      {
+        "id": "T10",
+        "title": "Answer questions about order status",
+        "action": "answers",
+        "object": "cafés asking about their orders",
+        "summary": "Finds out where an order is and replies to the café.",
+        "automation": {
+          "level": "partial",
+          "rationale": "If the state of every order were recorded, the answer could be prepared without asking around."
+        },
+        "memberKeys": [
+          "3.3"
+        ]
+      },
+      {
+        "id": "T11",
+        "title": "Win a new café",
+        "action": "wins",
+        "object": "a new café",
+        "summary": "Visits cafés, brings samples and agrees on the first order.",
+        "automation": {
+          "level": "none",
+          "rationale": "This is a personal conversation, and the deal depends on trust."
+        },
+        "memberKeys": [
+          "5.3"
+        ]
+      },
+      {
+        "id": "T12",
+        "title": "Prepare the sales summary",
+        "action": "prepares",
+        "object": "a monthly sales summary",
+        "summary": "Collects the totals per café and sends them to the owner.",
+        "automation": {
+          "level": "full",
+          "rationale": "These are sums over the order sheet."
+        },
+        "memberKeys": [
+          "5.5"
+        ]
+      },
+      {
+        "id": "T13",
+        "title": "Update the price list",
+        "action": "updates",
+        "object": "the price list",
+        "summary": "Changes prices when the cost of green coffee changes and sends the list out.",
+        "automation": {
+          "level": "partial",
+          "rationale": "New prices can be calculated by a rule; a person approves them before they go out."
+        },
+        "memberKeys": [
+          "3.4"
+        ]
+      },
+      {
+        "id": "T14",
+        "title": "Order green coffee",
+        "action": "orders",
+        "object": "green coffee",
+        "summary": "Counts the sacks and orders from the importer about six weeks ahead.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can follow usage and suggest a date; the choice of coffee stays with the roaster."
+        },
+        "memberKeys": [
+          "2.4"
+        ]
+      },
+      {
+        "id": "T15",
+        "title": "Train the assistant",
+        "action": "trains",
+        "object": "the assistant",
+        "summary": "Shows how to load the roaster and what to listen for.",
+        "automation": {
+          "level": "none",
+          "rationale": "This is personal teaching at the machine."
+        },
+        "memberKeys": [
+          "2.5"
+        ]
+      },
+      {
+        "id": "T16",
+        "title": "Count the stock",
+        "action": "counts",
+        "object": "bags, boxes and labels",
+        "summary": "Counts packaging once a week and writes the numbers down.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Usage can be calculated from orders; a person still checks the shelf."
+        },
+        "memberKeys": [
+          "4.3"
+        ]
+      },
+      {
+        "id": "T17",
+        "title": "Handle the return",
+        "action": "handles",
+        "object": "a returned box",
+        "summary": "Finds out why a box came back and repacks it.",
+        "automation": {
+          "level": "none",
+          "rationale": "Each case has to be looked at by hand."
+        },
+        "memberKeys": [
+          "4.4"
+        ]
+      },
+      {
+        "id": "T18",
+        "title": "Remind about late payments",
+        "action": "reminds",
+        "object": "cafés that have not paid",
+        "summary": "Checks once a week who has not paid and writes to them.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can find the debts and draft the letter; the tone and the exceptions stay with a person."
+        },
+        "memberKeys": [
+          "1.2"
+        ]
+      },
+      {
+        "id": "T19",
+        "title": "Issue a credit note",
+        "action": "issues",
+        "object": "a credit note",
+        "summary": "Settles the money for goods that came back.",
+        "automation": {
+          "level": "partial",
+          "rationale": "The document can be prepared automatically, but someone has to agree that the claim is fair."
+        },
+        "memberKeys": [
+          "1.3"
+        ]
+      },
+      {
+        "id": "T20",
+        "title": "Prepare the monthly report",
+        "action": "prepares",
+        "object": "a monthly report",
+        "summary": "Brings revenue, the cost of green coffee and debts together on one page.",
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can collect the numbers; the conclusions are written by a person."
+        },
+        "memberKeys": [
+          "1.4"
+        ]
+      }
+    ],
+    "roleTemplates": [
+      {
+        "id": "R1",
+        "title": "Order Manager",
+        "summary": "Takes orders from cafés, gets the missing details and keeps cafés informed.",
+        "personNumbers": [
+          5,
+          3
+        ],
+        "divergences": [
+          "Employee 5 also wins new cafés and warns about delays; employee 3 answers questions about order status.",
+          "Employee 3 types every order a second time into the invoicing program; employee 5 does not mention it."
+        ]
+      },
+      {
+        "id": "R2",
+        "title": "Roaster",
+        "summary": "Plans the batches, roasts them and decides which ones may be sold.",
+        "personNumbers": [
+          2
+        ],
+        "divergences": []
+      },
+      {
+        "id": "R3",
+        "title": "Warehouse Lead",
+        "summary": "Packs the orders and hands them over to the courier.",
+        "personNumbers": [
+          4
+        ],
+        "divergences": []
+      },
+      {
+        "id": "R4",
+        "title": "Accountant",
+        "summary": "Issues invoices, follows payments and reports to the owner.",
+        "personNumbers": [
+          1
+        ],
+        "divergences": []
+      }
+    ],
+    "blockerTemplates": [
+      {
+        "id": "B1",
+        "title": "No rule for what goes first",
+        "memberKeys": [
+          "2.b1",
+          "3.b1",
+          "4.b1"
+        ]
+      },
+      {
+        "id": "B2",
+        "title": "The same data lives in several places",
+        "memberKeys": [
+          "1.b1",
+          "3.b2"
+        ]
+      },
+      {
+        "id": "B3",
+        "title": "The state of an order is not visible",
+        "memberKeys": [
+          "5.b1"
+        ]
+      },
+      {
+        "id": "B4",
+        "title": "Feedback comes late or only with mistakes",
+        "memberKeys": [
+          "2.b2",
+          "3.b3",
+          "4.b3"
+        ]
+      },
+      {
+        "id": "B5",
+        "title": "No time or chance to work with cafés",
+        "memberKeys": [
+          "3.b4",
+          "5.b2"
+        ]
+      },
+      {
+        "id": "B6",
+        "title": "The label printer is in another room",
+        "memberKeys": [
+          "4.b2"
+        ]
+      }
+    ]
+  }
+}

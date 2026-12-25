@@ -1,0 +1,190 @@
+{
+  "prompt": "task_elements",
+  "about": "Employee 2",
+  "fingerprint": "1dfe105acc0474ad",
+  "answer": {
+    "elements": [
+      {
+        "taskId": "t1",
+        "title": "Plan the roast",
+        "action": "plans",
+        "object": "batches to roast",
+        "summary": "Looks at the orders in the evening and decides what to roast and in what order.",
+        "trigger": {
+          "text": "End of the working day",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Orders",
+            "provenance": "stated"
+          },
+          {
+            "text": "Stock of green coffee",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Roast plan",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Sales",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can group orders into batches; the sequence depends on experience with each coffee."
+        }
+      },
+      {
+        "taskId": "t2",
+        "title": "Roast the batch",
+        "action": "roasts",
+        "object": "a batch of coffee",
+        "summary": "Roasts by profile and keeps a record of temperature and time.",
+        "trigger": {
+          "text": "The batch is next in the plan",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Roast profile",
+            "provenance": "stated"
+          },
+          {
+            "text": "Green coffee",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Roasted batch",
+            "provenance": "inferred"
+          },
+          {
+            "text": "Roast log",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [],
+        "tools": [
+          "Roaster"
+        ],
+        "automation": {
+          "level": "none",
+          "rationale": "The person watches and listens to the coffee and changes the heat on the spot."
+        }
+      },
+      {
+        "taskId": "t3",
+        "title": "Taste the batch",
+        "action": "tastes",
+        "object": "a roasted batch",
+        "summary": "Cups every batch and compares it with the reference. A batch that does not match is downgraded and roasted again.",
+        "trigger": {
+          "text": "A batch is ready",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Roasted batch",
+            "provenance": "stated"
+          },
+          {
+            "text": "Reference sample",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Decision on the batch",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Warehouse",
+            "direction": "to",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "none",
+          "rationale": "Taste is judged by a person, and this decision is what the café pays for."
+        }
+      },
+      {
+        "taskId": "t4",
+        "title": "Order green coffee",
+        "action": "orders",
+        "object": "green coffee",
+        "summary": "Counts the sacks and orders about six weeks ahead.",
+        "trigger": {
+          "text": "Stock is running low",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Stock of green coffee",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Order to the importer",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Importer",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can follow usage and suggest a date; the choice of coffee stays with the roaster."
+        }
+      },
+      {
+        "taskId": "t5",
+        "title": "Train the assistant",
+        "action": "trains",
+        "object": "the assistant",
+        "summary": "Shows how to load the roaster and what to listen for.",
+        "trigger": null,
+        "inputs": [],
+        "outputs": [
+          {
+            "text": "An assistant who can roast alone",
+            "provenance": "inferred"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Assistant",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [
+          "Roaster"
+        ],
+        "automation": {
+          "level": "none",
+          "rationale": "This is personal teaching at the machine."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "prompt": "work_conditions",
+  "about": "Employee 2",
+  "fingerprint": "c7f9997b189bfe76",
+  "answer": {
+    "blockers": [
+      {
+        "conditionId": "priorities",
+        "title": "Urgent orders break the roast plan",
+        "quote": "Urgent orders appear in the middle of the day and break the plan",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "feedback",
+        "title": "Cafés are heard only when something fails",
+        "quote": "I hear from cafés only when something went wrong",
+        "relatedTaskIds": [
+          "t3"
+        ]
+      }
+    ],
+    "energizers": [
+      "Roasting a new lot for the first time",
+      "Tools that work"
+    ],
+    "drainers": [
+      "Planning the day again because of one urgent order"
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "prompt": "process_analysis",
+  "about": "Analysis",
+  "fingerprint": "cbf345c2a7079bc2",
+  "answer": {
+    "summary": "The process holds together, but it grows only as fast as people type and one person roasts. Entering orders takes 43% of the week of both people in “Order Manager” and is one of the two least interesting steps on the diagram. Three people in three roles say that nobody decides what goes first. Start with order entry and with one visible queue; the roaster is the next limit.",
+    "recommendations": [
+      {
+        "type": "agent",
+        "title": "Let an agent enter the orders",
+        "rationale": "“Enter the wholesale order” takes 43% of the time of two people on average, and they rate its interest 1.4 out of 5. The blocker “The same data lives in several places” sits on this step: an order ends up both in the order sheet and in the invoicing program.",
+        "expectedEffect": "Twice as many orders no longer mean twice as much typing.",
+        "elementIds": [
+          "N2",
+          "N4"
+        ],
+        "confidence": "high"
+      },
+      {
+        "type": "automate",
+        "title": "Create the booking and the invoice from the order",
+        "rationale": "“Book the courier” and “Issue the invoice” repeat the address, the weight and the price that are already in the order. The accountant looks for the right weight by hand, because two documents disagree.",
+        "expectedEffect": "One source for the weight and the address, and no more typing when shipments grow.",
+        "elementIds": [
+          "N11",
+          "N12"
+        ],
+        "confidence": "high"
+      },
+      {
+        "type": "bottleneck",
+        "title": "Prepare a second person for roasting",
+        "rationale": "“Plan the roast”, “Roast the batch” and “Taste the batch” are done by one person and take 80% of that person's week. Every order goes through these three steps.",
+        "expectedEffect": "Illness or a holiday stops being a reason not to ship.",
+        "elementIds": [
+          "N5",
+          "N6",
+          "N7"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "type": "gap",
+        "title": "Decide who sets the order of the queue",
+        "rationale": "The blocker “No rule for what goes first” comes from three people and shows on “Enter the wholesale order”, “Plan the roast” and “Pack the order”. The link from “Are all details there?” to “Plan the roast” is a guess: nobody described this handover.",
+        "expectedEffect": "One list for the day, so that an urgent order moves the queue once and not in three places.",
+        "elementIds": [
+          "N3",
+          "N5",
+          "N10"
+        ],
+        "confidence": "low"
+      },
+      {
+        "type": "risk",
+        "title": "Tell the order manager about a failed batch at once",
+        "rationale": "“Agree on a new delivery date” is hard (4 out of 5) and nobody wants to do it (interest 1 out of 5). The person who calls the café learns about delays last, and “The state of an order is not visible” is a serious blocker here.",
+        "expectedEffect": "The café hears about a delay the same day, and the call gets easier.",
+        "elementIds": [
+          "N8",
+          "N9"
+        ],
+        "confidence": "high"
+      },
+      {
+        "type": "extend_role",
+        "title": "Give the coordinator talks with cafés",
+        "rationale": "The blocker “No time or chance to work with cafés” belongs to both people in “Order Manager”: one has no time for new cafés, the other has been typing for a year. When an agent enters the orders, questions about details and dates can go to the second person.",
+        "expectedEffect": "The role keeps people instead of wearing them out as the number of orders grows.",
+        "elementIds": [
+          "L2",
+          "N4",
+          "N9"
+        ],
+        "confidence": "high"
+      }
+    ]
+  }
+}

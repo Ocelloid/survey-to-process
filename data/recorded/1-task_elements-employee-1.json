@@ -1,0 +1,171 @@
+{
+  "prompt": "task_elements",
+  "about": "Employee 1",
+  "fingerprint": "4a3eabb9c0acf907",
+  "answer": {
+    "elements": [
+      {
+        "taskId": "t1",
+        "title": "Issue the invoice",
+        "action": "issues",
+        "object": "an invoice for a shipped order",
+        "summary": "Turns the delivery note into an invoice on the day the order leaves.",
+        "trigger": {
+          "text": "The order leaves the warehouse",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Delivery note",
+            "provenance": "stated"
+          },
+          {
+            "text": "Price list",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Invoice",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "to",
+            "provenance": "inferred"
+          },
+          {
+            "who": "Warehouse",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "full",
+          "rationale": "The data is already in the delivery note, and the rule is always the same."
+        }
+      },
+      {
+        "taskId": "t2",
+        "title": "Remind about late payments",
+        "action": "reminds",
+        "object": "cafés that have not paid",
+        "summary": "Checks once a week who has not paid and writes to them.",
+        "trigger": {
+          "text": "Once a week",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "List of unpaid invoices",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Reminder",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can find the debts and draft the letter; the tone and the exceptions stay with a person."
+        }
+      },
+      {
+        "taskId": "t3",
+        "title": "Issue a credit note",
+        "action": "issues",
+        "object": "a credit note",
+        "summary": "Settles the money for goods that came back.",
+        "trigger": {
+          "text": "A return arrives",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Record of the return",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Credit note",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "to",
+            "provenance": "inferred"
+          },
+          {
+            "who": "Warehouse",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "The document can be prepared automatically, but someone has to agree that the claim is fair."
+        }
+      },
+      {
+        "taskId": "t4",
+        "title": "Prepare the monthly report",
+        "action": "prepares",
+        "object": "a monthly report",
+        "summary": "Brings revenue by café, the cost of green coffee and debts together on one page.",
+        "trigger": {
+          "text": "End of the month",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Invoices",
+            "provenance": "inferred"
+          },
+          {
+            "text": "Cost of green coffee",
+            "provenance": "stated"
+          },
+          {
+            "text": "Unpaid invoices",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Monthly report",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Owner",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "Software can collect the numbers; the conclusions are written by a person."
+        }
+      }
+    ]
+  }
+}

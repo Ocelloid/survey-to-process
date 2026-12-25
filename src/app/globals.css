@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+/* “Drafting table” look: warm paper, ink, and blueprint blue as the signal colour. */
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-paper: #f4f1ea;
+  --color-paper-deep: #e9e5da;
+  --color-surface: #fffdf9;
+  --color-ink: #1b2430;
+  --color-ink-soft: #4a5563;
+  --color-ink-faint: #737c88;
+  --color-line: #d9d4c7;
+  --color-line-soft: #e9e5da;
+
+  --color-brand: #274c77;
+  --color-brand-deep: #16324f;
+  --color-brand-soft: #dde8f5;
+  --color-brand-line: #9fbfe4;
+
+  --color-ok: #2e9e5b;
+  --color-mid: #c9930f;
+  --color-bad: #d6553f;
+  --color-agent: #12877b;
+  --color-system: #5b6b7a;
+  --color-warn: #b7791f;
+
+  --shadow-card: 0 1px 0 rgba(27, 36, 48, 0.04), 0 8px 24px -12px rgba(27, 36, 48, 0.18);
+  --shadow-pop: 0 2px 0 rgba(27, 36, 48, 0.05), 0 24px 60px -20px rgba(27, 36, 48, 0.35);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand-line);
+  color: var(--color-ink);
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Paper with a barely visible dot grid: background of pages and canvas. */
+.paper-grid {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle at 1px 1px, rgba(27, 36, 48, 0.13) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(39, 76, 119, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(39, 76, 119, 0);
+  }
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* ───────────────────────── bpmn-js ───────────────────────── */
+
+.bpmn-host {
+  position: absolute;
+  inset: 0;
+}
+
+/* The canvas takes focus for keyboard shortcuts and needs no outline. */
+.bpmn-host :focus-visible,
+.bpmn-host :focus {
+  outline: none;
+}
+
+/* The panel on the left replaces the built-in palette. */
+.bpmn-host .djs-palette {
+  display: none;
+}
+
+.bpmn-host .djs-container text,
+.bpmn-host .djs-label {
+  font-family: var(--font-sans) !important;
+}
+
+.bpmn-host .djs-context-pad .entry {
+  border-radius: 6px;
+}
+
+.bpmn-host .djs-direct-editing-parent {
+  border-radius: 8px;
+  border-color: var(--color-brand) !important;
+  font-family: var(--font-sans);
+}
+
+/* Step executor: agents and systems differ in colour from people. */
+.bpmn-host .stp-exec-agent:not(.djs-connection) .djs-visual > rect {
+  stroke: var(--color-agent) !important;
+  fill: #e6f5f2 !important;
+}
+.bpmn-host .stp-exec-system:not(.djs-connection) .djs-visual > rect {
+  stroke: var(--color-system) !important;
+  fill: #eef1f4 !important;
+}
+/* Hypotheses are dashed until the people who do the work confirm them. */
+.bpmn-host .stp-hypothesis:not(.djs-connection) .djs-visual > rect {
+  stroke-dasharray: 7 5;
+}
+.bpmn-host .stp-flow-hypothesis .djs-visual > path {
+  stroke: var(--color-warn) !important;
+  stroke-dasharray: 7 5;
+}
+.bpmn-host .stp-note-blocker .djs-visual > text,
+.bpmn-host .stp-note-blocker .djs-visual > path {
+  fill: var(--color-bad);
+  stroke: var(--color-bad) !important;
+}
+.bpmn-host .stp-note-blocker .djs-visual > text {
+  stroke: none !important;
+}
+.bpmn-host .stp-lane-agent .djs-visual > rect {
+  fill: #f1f9f7 !important;
+}
+.bpmn-host .stp-lane-external .djs-visual > rect {
+  fill: #f6f3ea !important;
+}
+
+/* Elements that a recommendation or a comment points to. */
+.bpmn-host .stp-focus .djs-visual > :first-child {
+  stroke: var(--color-brand) !important;
+  stroke-width: 3.5px !important;
+  stroke-dasharray: none !important;
+}
+.bpmn-host .stp-focus:not(.djs-connection) .djs-visual {
+  filter: drop-shadow(0 0 7px rgba(39, 76, 119, 0.5));
+}
+/* Walk-through with colleagues: the current step and the checked ones. */
+.bpmn-host .stp-walk .djs-visual > :first-child {
+  stroke: var(--color-brand) !important;
+  stroke-width: 4px !important;
+  stroke-dasharray: none !important;
+}
+.bpmn-host .stp-walk .djs-visual {
+  filter: drop-shadow(0 0 10px rgba(39, 76, 119, 0.6));
+}
+.bpmn-host .stp-walk-done .djs-visual > :first-child {
+  fill: #e2f3e8 !important;
+}
+
+.stp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(27, 36, 48, 0.12);
+  pointer-events: none;
+}
+.stp-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.stp-badge.issue {
+  background: var(--color-bad);
+  border-color: var(--color-bad);
+  color: #fff;
+}
+.stp-badge.ok {
+  background: var(--color-ok);
+  border-color: var(--color-ok);
+  color: #fff;
+}
+.stp-badge.rec {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+}
+.stp-badge.people {
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand-line);
+  color: var(--color-brand-deep);
+}

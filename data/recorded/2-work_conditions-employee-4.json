@@ -1,0 +1,41 @@
+{
+  "prompt": "work_conditions",
+  "about": "Employee 4",
+  "fingerprint": "f0ecda11a41afaa4",
+  "answer": {
+    "blockers": [
+      {
+        "conditionId": "priorities",
+        "title": "No list of what must leave today",
+        "quote": "In the morning I do not know which orders must leave today",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "tools",
+        "title": "The label printer is in another room",
+        "quote": "The labels are printed on a computer in another room",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "feedback",
+        "title": "Mistakes in the grind surface weeks later",
+        "quote": "I learn about a wrong grind from the return, two weeks later",
+        "relatedTaskIds": [
+          "t1",
+          "t4"
+        ]
+      }
+    ],
+    "energizers": [
+      "Packing when everything is at hand"
+    ],
+    "drainers": [
+      "Returns because of somebody else's typo",
+      "Not knowing in the morning what must leave today"
+    ]
+  }
+}

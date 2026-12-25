@@ -1,0 +1,164 @@
+{
+  "prompt": "task_elements",
+  "about": "Employee 4",
+  "fingerprint": "732caab15ee7a3c6",
+  "answer": {
+    "elements": [
+      {
+        "taskId": "t1",
+        "title": "Pack the order",
+        "action": "packs",
+        "object": "an order",
+        "summary": "Weighs the coffee, grinds it when asked, packs, labels and ticks the order off.",
+        "trigger": {
+          "text": "The coffee is roasted",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Order",
+            "provenance": "stated"
+          },
+          {
+            "text": "Roasted coffee",
+            "provenance": "inferred"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Packed and labelled boxes",
+            "provenance": "stated"
+          },
+          {
+            "text": "Delivery note",
+            "provenance": "inferred"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Roastery",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [
+          "Scales",
+          "Grinder"
+        ],
+        "automation": {
+          "level": "none",
+          "rationale": "This is manual work with the goods."
+        }
+      },
+      {
+        "taskId": "t2",
+        "title": "Book the courier",
+        "action": "books",
+        "object": "a courier",
+        "summary": "Fills in the address, the weight and the number of boxes on the courier's website.",
+        "trigger": {
+          "text": "The order is packed",
+          "provenance": "inferred"
+        },
+        "inputs": [
+          {
+            "text": "Delivery address",
+            "provenance": "stated"
+          },
+          {
+            "text": "Weight and number of boxes",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Courier booking",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Courier",
+            "direction": "to",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [
+          "Courier's website"
+        ],
+        "automation": {
+          "level": "full",
+          "rationale": "Every field is known from the order, so a program can fill in the form."
+        }
+      },
+      {
+        "taskId": "t3",
+        "title": "Count the stock",
+        "action": "counts",
+        "object": "bags, boxes and labels",
+        "summary": "Counts packaging on Fridays and writes the numbers down.",
+        "trigger": {
+          "text": "Friday",
+          "provenance": "stated"
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "text": "Stock numbers",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "Usage can be calculated from orders; a person still checks the shelf."
+        }
+      },
+      {
+        "taskId": "t4",
+        "title": "Handle the return",
+        "action": "handles",
+        "object": "a returned box",
+        "summary": "Finds out why the box came back and repacks it.",
+        "trigger": {
+          "text": "A box comes back",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Returned box",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Repacked order",
+            "provenance": "stated"
+          },
+          {
+            "text": "Reason for the return",
+            "provenance": "inferred"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "from",
+            "provenance": "inferred"
+          },
+          {
+            "who": "Accountant",
+            "direction": "to",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "none",
+          "rationale": "Each case has to be looked at by hand."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "survey-to-process",
+  "version": "0.1.0",
+  "description": "Turns employee surveys into BPMN process diagrams: templates of tasks and roles, a draft with marked guesses, a review by link and an analysis.",
+  "private": true,
+  "license": "MIT",
+  "author": "Nikita Grebnev",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev": "next dev --turbopack --hostname 127.0.0.1 --port 3200",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3200",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test 'tests/**/*.test.ts'",
+    "record": "node --env-file-if-exists=.env.local --import tsx scripts/record.ts",
+    "check": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@libsql/client": "^0.18.0",
+    "bpmn-js": "^18.33.1",
+    "bpmn-moddle": "^10.4.0",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^0.544.0",
+    "nanoid": "^5.1.6",
+    "next": "^15.5.29",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@10.4.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

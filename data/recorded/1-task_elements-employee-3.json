@@ -1,0 +1,175 @@
+{
+  "prompt": "task_elements",
+  "about": "Employee 3",
+  "fingerprint": "6d7ba21666d4418c",
+  "answer": {
+    "elements": [
+      {
+        "taskId": "t1",
+        "title": "Enter the order",
+        "action": "enters",
+        "object": "an order",
+        "summary": "Copies each order from email into the order sheet and then once more into the invoicing program.",
+        "trigger": {
+          "text": "An order arrives by email",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Order from the café",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Order in the order sheet",
+            "provenance": "stated"
+          },
+          {
+            "text": "Order in the invoicing program",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "from",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [
+          "Email",
+          "Order sheet",
+          "Invoicing program"
+        ],
+        "automation": {
+          "level": "full",
+          "rationale": "The text is already in the email, and the second copy adds nothing."
+        }
+      },
+      {
+        "taskId": "t2",
+        "title": "Request missing details",
+        "action": "requests",
+        "object": "missing order details",
+        "summary": "Messages the café when the grind or the date is missing and holds the order until the answer.",
+        "trigger": {
+          "text": "The grind or the delivery date is missing",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Incomplete order",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Complete order",
+            "provenance": "inferred"
+          },
+          {
+            "text": "Order on hold",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "both",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "An agent can notice the gap and write the question; unusual requests need a person."
+        }
+      },
+      {
+        "taskId": "t3",
+        "title": "Answer questions about order status",
+        "action": "answers",
+        "object": "cafés asking about their orders",
+        "summary": "Finds out from the roastery and the warehouse where an order is and replies.",
+        "trigger": {
+          "text": "A café asks when the coffee will arrive",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "Question from the café",
+            "provenance": "stated"
+          },
+          {
+            "text": "State of the order",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Answer to the café",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "both",
+            "provenance": "stated"
+          },
+          {
+            "who": "Roastery",
+            "direction": "from",
+            "provenance": "stated"
+          },
+          {
+            "who": "Warehouse",
+            "direction": "from",
+            "provenance": "stated"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "If the state of every order were recorded, the answer could be prepared without asking around."
+        }
+      },
+      {
+        "taskId": "t4",
+        "title": "Update the price list",
+        "action": "updates",
+        "object": "the price list",
+        "summary": "Changes prices when green coffee gets cheaper or more expensive and sends the list out.",
+        "trigger": {
+          "text": "The price of green coffee changes",
+          "provenance": "stated"
+        },
+        "inputs": [
+          {
+            "text": "New price of green coffee",
+            "provenance": "stated"
+          }
+        ],
+        "outputs": [
+          {
+            "text": "Price list",
+            "provenance": "stated"
+          }
+        ],
+        "counterparties": [
+          {
+            "who": "Café",
+            "direction": "to",
+            "provenance": "inferred"
+          }
+        ],
+        "tools": [],
+        "automation": {
+          "level": "partial",
+          "rationale": "New prices can be calculated by a rule; a person approves them before they go out."
+        }
+      }
+    ]
+  }
+}

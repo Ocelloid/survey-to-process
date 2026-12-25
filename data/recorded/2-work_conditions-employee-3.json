@@ -1,0 +1,48 @@
+{
+  "prompt": "work_conditions",
+  "about": "Employee 3",
+  "fingerprint": "bac8a320f150a5b3",
+  "answer": {
+    "blockers": [
+      {
+        "conditionId": "priorities",
+        "title": "No rule for several urgent orders",
+        "quote": "nobody says which one goes first",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "tools",
+        "title": "The same order is typed twice",
+        "quote": "I type the same order twice, into two programs",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "feedback",
+        "title": "Only mistakes get feedback",
+        "quote": "I only hear about my orders when something is wrong",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "conditionId": "growth",
+        "title": "No step up from typing",
+        "quote": "I have been typing for a year",
+        "relatedTaskIds": [
+          "t1"
+        ]
+      }
+    ],
+    "energizers": [
+      "Work where the reason is clear, such as the price list"
+    ],
+    "drainers": [
+      "Typing the same thing twice",
+      "A year without new tasks"
+    ]
+  }
+}

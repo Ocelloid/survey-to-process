@@ -1,0 +1,383 @@
+{
+  "id": "quillfeather-2026",
+  "name": "What we do all week",
+  "organization": "Quillfeather Coffee Roasters (fictional)",
+  "respondents": [
+    {
+      "id": "r1",
+      "displayName": "Marta Lindqvist",
+      "position": "Wholesale Account Manager",
+      "level": "senior",
+      "tasks": [
+        {
+          "id": "a",
+          "name": "Taking wholesale orders",
+          "description": "Cafés send orders by email, by phone and in chat. I read them and type them into the order sheet: what, how much, which grind, by when.",
+          "share": 35,
+          "difficulty": 2,
+          "interest": 2
+        },
+        {
+          "id": "b",
+          "name": "Sorting out unclear orders",
+          "description": "Half of the orders miss something: the grind, the size of the bag, the date. I write back and wait for an answer.",
+          "share": 20,
+          "difficulty": 3,
+          "interest": 2
+        },
+        {
+          "id": "c",
+          "name": "Talking to new cafés",
+          "description": "I visit them, bring samples, find out what they brew on and agree on the first order.",
+          "share": 25,
+          "difficulty": 4,
+          "interest": 5
+        },
+        {
+          "id": "d",
+          "name": "Warning cafés about delays",
+          "description": "When a batch fails or we run late, I call the café and agree on a new date.",
+          "share": 10,
+          "difficulty": 4,
+          "interest": 1
+        },
+        {
+          "id": "e",
+          "name": "Monthly sales summary",
+          "description": "I collect the totals per café and send them to the owner.",
+          "share": 10,
+          "difficulty": 2,
+          "interest": 2
+        }
+      ],
+      "conditions": [
+        {
+          "id": "priorities",
+          "name": "Clear priorities",
+          "importance": 4,
+          "satisfaction": 4,
+          "comment": null
+        },
+        {
+          "id": "tools",
+          "name": "Good tools",
+          "importance": 5,
+          "satisfaction": 2,
+          "comment": "The order sheet does not show where an order is. I walk to the roastery to ask."
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback on results",
+          "importance": 3,
+          "satisfaction": 4,
+          "comment": "Regular cafés tell me when the coffee is good."
+        },
+        {
+          "id": "growth",
+          "name": "Room to develop",
+          "importance": 4,
+          "satisfaction": 3,
+          "comment": "I would like more time with new cafés, but orders eat the day."
+        }
+      ],
+      "bestTask": "Talking to new cafés: I see who we roast for.",
+      "worstTask": "Warning about delays: I learn about them last."
+    },
+    {
+      "id": "r2",
+      "displayName": "Owen Hartley",
+      "position": "Sales Coordinator",
+      "level": "junior",
+      "tasks": [
+        {
+          "id": "a",
+          "name": "Entering orders into the system",
+          "description": "I copy orders from email into the order sheet and then once more into the invoicing program.",
+          "share": 50,
+          "difficulty": 1,
+          "interest": 1
+        },
+        {
+          "id": "b",
+          "name": "Chasing missing details",
+          "description": "If there is no grind or delivery date, I message the café and put the order on hold.",
+          "share": 20,
+          "difficulty": 2,
+          "interest": 2
+        },
+        {
+          "id": "c",
+          "name": "Answering “where is my order?”",
+          "description": "Cafés ask when the coffee will arrive. I ask the roastery and the warehouse and reply.",
+          "share": 20,
+          "difficulty": 2,
+          "interest": 2
+        },
+        {
+          "id": "d",
+          "name": "Updating the price list",
+          "description": "When the price of green coffee changes, I update the list and send it out.",
+          "share": 10,
+          "difficulty": 2,
+          "interest": 3
+        }
+      ],
+      "conditions": [
+        {
+          "id": "priorities",
+          "name": "Clear priorities",
+          "importance": 4,
+          "satisfaction": 3,
+          "comment": "When three orders are urgent at once, nobody says which one goes first."
+        },
+        {
+          "id": "tools",
+          "name": "Good tools",
+          "importance": 5,
+          "satisfaction": 1,
+          "comment": "I type the same order twice, into two programs."
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback on results",
+          "importance": 4,
+          "satisfaction": 3,
+          "comment": "I only hear about my orders when something is wrong."
+        },
+        {
+          "id": "growth",
+          "name": "Room to develop",
+          "importance": 5,
+          "satisfaction": 2,
+          "comment": "I have been typing for a year. I would like to talk to cafés too."
+        }
+      ],
+      "bestTask": "Updating the price list: at least I understand why.",
+      "worstTask": "Typing the same thing twice."
+    },
+    {
+      "id": "r3",
+      "displayName": "Ines Moreau",
+      "position": "Head Roaster",
+      "level": "senior",
+      "tasks": [
+        {
+          "id": "a",
+          "name": "Planning the roast",
+          "description": "In the evening I look at the orders and decide which batches to roast and in what order.",
+          "share": 25,
+          "difficulty": 4,
+          "interest": 4
+        },
+        {
+          "id": "b",
+          "name": "Roasting",
+          "description": "I roast by profile and write down the temperature and the time of each batch.",
+          "share": 40,
+          "difficulty": 3,
+          "interest": 5
+        },
+        {
+          "id": "c",
+          "name": "Tasting the batches",
+          "description": "Every batch is cupped. If it does not match the reference, it goes to the second grade and I roast again.",
+          "share": 15,
+          "difficulty": 4,
+          "interest": 5
+        },
+        {
+          "id": "d",
+          "name": "Ordering green coffee",
+          "description": "I count the sacks and order from the importer about six weeks ahead.",
+          "share": 10,
+          "difficulty": 3,
+          "interest": 3
+        },
+        {
+          "id": "e",
+          "name": "Training the assistant",
+          "description": "I show how to load the roaster and what to listen for.",
+          "share": 10,
+          "difficulty": 3,
+          "interest": 4
+        }
+      ],
+      "conditions": [
+        {
+          "id": "priorities",
+          "name": "Clear priorities",
+          "importance": 5,
+          "satisfaction": 2,
+          "comment": "Urgent orders appear in the middle of the day and break the plan."
+        },
+        {
+          "id": "tools",
+          "name": "Good tools",
+          "importance": 4,
+          "satisfaction": 4,
+          "comment": null
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback on results",
+          "importance": 4,
+          "satisfaction": 3,
+          "comment": "I hear from cafés only when something went wrong."
+        },
+        {
+          "id": "growth",
+          "name": "Room to develop",
+          "importance": 3,
+          "satisfaction": 4,
+          "comment": null
+        }
+      ],
+      "bestTask": "Roasting a new lot for the first time.",
+      "worstTask": "Planning the day again because of one urgent order."
+    },
+    {
+      "id": "r4",
+      "displayName": "Tomasz Baran",
+      "position": "Warehouse Lead",
+      "level": "specialist",
+      "tasks": [
+        {
+          "id": "a",
+          "name": "Packing orders",
+          "description": "I weigh, grind when asked, pack, stick the label and tick the order off.",
+          "share": 45,
+          "difficulty": 2,
+          "interest": 3
+        },
+        {
+          "id": "b",
+          "name": "Booking couriers",
+          "description": "I fill in the form on the courier's website: address, weight, number of boxes.",
+          "share": 15,
+          "difficulty": 1,
+          "interest": 2
+        },
+        {
+          "id": "c",
+          "name": "Counting stock",
+          "description": "On Fridays I count bags, boxes and labels and write the numbers down.",
+          "share": 20,
+          "difficulty": 2,
+          "interest": 2
+        },
+        {
+          "id": "d",
+          "name": "Handling returns",
+          "description": "Boxes come back torn or with the wrong grind. I find out what happened and repack.",
+          "share": 20,
+          "difficulty": 3,
+          "interest": 1
+        }
+      ],
+      "conditions": [
+        {
+          "id": "priorities",
+          "name": "Clear priorities",
+          "importance": 4,
+          "satisfaction": 2,
+          "comment": "In the morning I do not know which orders must leave today."
+        },
+        {
+          "id": "tools",
+          "name": "Good tools",
+          "importance": 4,
+          "satisfaction": 3,
+          "comment": "The labels are printed on a computer in another room."
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback on results",
+          "importance": 3,
+          "satisfaction": 2,
+          "comment": "I learn about a wrong grind from the return, two weeks later."
+        },
+        {
+          "id": "growth",
+          "name": "Room to develop",
+          "importance": 3,
+          "satisfaction": 3,
+          "comment": null
+        }
+      ],
+      "bestTask": "Packing when everything is at hand.",
+      "worstTask": "Returns because of somebody else's typo."
+    },
+    {
+      "id": "r5",
+      "displayName": "Priya Nair",
+      "position": "Accountant",
+      "level": "specialist",
+      "tasks": [
+        {
+          "id": "a",
+          "name": "Issuing invoices",
+          "description": "On the day an order leaves, I issue the invoice from the delivery note.",
+          "share": 40,
+          "difficulty": 2,
+          "interest": 3
+        },
+        {
+          "id": "b",
+          "name": "Reminding about late payments",
+          "description": "I check who has not paid and write to them once a week.",
+          "share": 25,
+          "difficulty": 3,
+          "interest": 1
+        },
+        {
+          "id": "c",
+          "name": "Refunds",
+          "description": "If something came back, I issue a credit note.",
+          "share": 10,
+          "difficulty": 3,
+          "interest": 2
+        },
+        {
+          "id": "d",
+          "name": "Monthly report for the owner",
+          "description": "Revenue by café, costs of green coffee, who owes us.",
+          "share": 25,
+          "difficulty": 3,
+          "interest": 4
+        }
+      ],
+      "conditions": [
+        {
+          "id": "priorities",
+          "name": "Clear priorities",
+          "importance": 4,
+          "satisfaction": 4,
+          "comment": null
+        },
+        {
+          "id": "tools",
+          "name": "Good tools",
+          "importance": 5,
+          "satisfaction": 3,
+          "comment": "The weights in the delivery note and in the order sheet often differ, and I look for the right one by hand."
+        },
+        {
+          "id": "feedback",
+          "name": "Feedback on results",
+          "importance": 3,
+          "satisfaction": 3,
+          "comment": null
+        },
+        {
+          "id": "growth",
+          "name": "Room to develop",
+          "importance": 3,
+          "satisfaction": 4,
+          "comment": null
+        }
+      ],
+      "bestTask": "The monthly report: the whole business on one page.",
+      "worstTask": "Reminding the same people about money."
+    }
+  ]
+}
