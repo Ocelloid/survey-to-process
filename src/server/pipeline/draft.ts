@@ -15,7 +15,7 @@ import { loadTemplates } from "./surveys";
 export type DraftInput = {
   focus?: string | null;
   description?: string | null;
-  /** Which roles from the library to include; empty means all. */
+  /** Which roles from the library to include: all of them when left out, none when the list is empty. */
   roleTemplateIds?: string[];
 };
 
@@ -27,11 +27,11 @@ export async function generateDraft(processId: string, input: DraftInput) {
   const surveyId = process.meta.surveyId ?? null;
   const all = surveyId ? await loadTemplates(surveyId) : [];
   const allRoles = all.filter((t): t is RoleT => t.kind === "role");
-  const roles = input.roleTemplateIds?.length ? allRoles.filter((r) => input.roleTemplateIds!.includes(r.id)) : allRoles;
+  const picked = input.roleTemplateIds;
+  const roles = picked ? allRoles.filter((r) => picked.includes(r.id)) : allRoles;
   const roleIds = new Set(roles.map((r) => r.id));
-  const tasks = all.filter(
-    (t): t is TaskT => t.kind === "task" && (!roles.length || t.data.roleTemplateIds.some((id) => roleIds.has(id))),
-  );
+  // Without a role nothing is taken from the library, and the draft comes from the description alone.
+  const tasks = all.filter((t): t is TaskT => t.kind === "task" && t.data.roleTemplateIds.some((id) => roleIds.has(id)));
 
   if (!roles.length && !input.description?.trim()) {
     throw badRequest("A draft needs survey templates or a written description of the process");

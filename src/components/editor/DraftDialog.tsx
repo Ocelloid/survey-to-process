@@ -42,7 +42,8 @@ export function DraftDialog({ api: ed, onClose }: { api: EditorApi; onClose: () 
     await ed.flush();
     const state = await job.run(() =>
       api<{ jobId: string }>(`/api/processes/${ed.process.id}/draft`, {
-        body: { focus, description, roleTemplateIds: roles.length ? [...picked] : undefined },
+        // Always the list, an empty one too: left out, it would mean every role of the survey.
+        body: { focus, description, roleTemplateIds: [...picked] },
       }),
     );
     if (state.status === "done") {
