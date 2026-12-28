@@ -12,7 +12,7 @@ import { generateDraft } from "../src/server/pipeline/draft";
 import { runExtraction } from "../src/server/pipeline/extract";
 import { createProcess, getProcess } from "../src/server/pipeline/processes";
 import { listComments, listReviews } from "../src/server/pipeline/reviews";
-import { importSurvey, loadSurvey, loadTemplates } from "../src/server/pipeline/surveys";
+import { importSurvey, loadExtractions, loadSurvey, loadTemplates, replaceTemplates } from "../src/server/pipeline/surveys";
 import { readSample, silentJob, useTempDatabase } from "./helpers";
 
 useTempDatabase();
@@ -166,6 +166,104 @@ test("a task the model skips stays in the library as the person wrote it", async
   const kept = tasks.find((t) => t.title === skipped.name)!;
   assert.equal(kept.data.summary, skipped.description);
   assert.equal(kept.data.avgTimeShare, skipped.share);
+});
+
+test("a blocker the model gives twice is kept once, with the tasks and the quotes of both", async () => {
+  await importSurvey({ ...readSample(), id: "repeated" });
+  setAnswerer(async (request) => {
+    if (request.key === "merge_templates") return says(nothingMerged);
+    const answer = JSON.parse((await replay(request)).text);
+    // The same blocker again, this time tied to another task and with other words of the same comment.
+    if (request.key === "work_conditions" && request.about === "Employee 1") {
+      answer.blockers.push({ ...answer.blockers[0], relatedTaskIds: ["t2"], quote: "I look for the right one by hand" });
+    }
+    return says(answer);
+  });
+  const result = await runExtraction("repeated", {}, silentJob);
+  assert.deepEqual(result.failures, []);
+
+  const templates = await loadTemplates("repeated");
+  assert.equal(ofKind(templates, "person").length, 5, "the library is whole");
+  const blockers = ofKind(templates, "blocker");
+  assert.equal(blockers.length, 12);
+  const [twice, ...more] = blockers.filter((b) => b.title === "Two documents disagree about the weight");
+  assert.deepEqual(more, []);
+  assert.equal(twice!.data.taskTemplateIds.length, 2);
+  assert.equal(twice!.data.quotes.length, 2);
+
+  // The answer is stored as it came, with both copies, as the earlier versions stored it,
+  // and the next run builds the same library from it.
+  const first = (await loadSurvey("repeated")).persons.find((p) => p.ordinal === 1)!.id;
+  const stored = (await loadExtractions("repeated")).conditions.get(first)!.blockers;
+  assert.equal(stored.filter((b) => b.title === twice!.title).length, 2);
+  await runExtraction("repeated", {}, silentJob);
+  setAnswerer(null);
+  assert.deepEqual(await loadTemplates("repeated"), templates);
+});
+
+test("copies of a blocker that the model puts into different templates stay there, under the ids they always had", async () => {
+  await importSurvey({ ...readSample(), id: "apart" });
+  setAnswerer(async (request) => {
+    if (request.key === "merge_templates") {
+      return says({
+        ...nothingMerged,
+        blockerTemplates: [
+          { id: "B1", title: "Documents disagree", memberKeys: ["1.b1", "2.b1"] },
+          { id: "B2", title: "Data is typed twice", memberKeys: ["1.b2", "3.b1"] },
+        ],
+      });
+    }
+    const answer = JSON.parse((await replay(request)).text);
+    if (request.key === "work_conditions" && request.about === "Employee 1") answer.blockers.push(answer.blockers[0]);
+    return says(answer);
+  });
+  await runExtraction("apart", {}, silentJob);
+  setAnswerer(null);
+  const blockers = ofKind(await loadTemplates("apart"), "blocker");
+  assert.equal(blockers.length, 11);
+  // Written down from the first version of the app: diagrams made with it refer to templates by these ids.
+  assert.deepEqual(
+    blockers.slice(0, 2).map((b) => [b.title, b.id, b.data.personIds.length]),
+    [
+      ["Documents disagree", "FzvPuBrWBm-B", 2],
+      ["Data is typed twice", "kASZOOQgpRM6", 2],
+    ],
+  );
+});
+
+test("two blockers of one person under the same title keep ids of their own in any order", async () => {
+  await importSurvey({ ...readSample(), id: "same-title" });
+  let merged: unknown = nothingMerged;
+  setAnswerer(async (request) => {
+    if (request.key === "merge_templates") return says(merged);
+    const answer = JSON.parse((await replay(request)).text);
+    // Two conditions, one wording.
+    if (request.key === "work_conditions" && request.about === "Employee 3") answer.blockers[1].title = answer.blockers[0].title;
+    return says(answer);
+  });
+  const third = (await loadSurvey("same-title")).persons.find((p) => p.ordinal === 3)!.id;
+  const idsOf = async () => {
+    const own = ofKind(await loadTemplates("same-title"), "blocker").filter((b) => b.data.personIds[0] === third);
+    return Object.fromEntries(own.map((b) => [b.data.condition, b.id]));
+  };
+
+  await runExtraction("same-title", {}, silentJob);
+  const before = await idsOf();
+  assert.equal(Object.keys(before).length, 4);
+  assert.notEqual(before["Clear priorities"], before["Good tools"]);
+
+  // The model now returns the second of the two first, as a group of its own.
+  merged = { ...nothingMerged, blockerTemplates: [{ id: "B1", title: "Orders are typed twice", memberKeys: ["3.b2"] }] };
+  await runExtraction("same-title", {}, silentJob);
+  setAnswerer(null);
+  assert.deepEqual(await idsOf(), before);
+});
+
+test("a library that cannot be saved leaves the previous one in place", async () => {
+  const before = await loadTemplates("quillfeather-2026");
+  // Two templates with one id cannot both be saved.
+  await assert.rejects(replaceTemplates("quillfeather-2026", [before[0]!, before[0]!]));
+  assert.deepEqual(await loadTemplates("quillfeather-2026"), before);
 });
 
 test("the same file again keeps the library, a changed one starts it over", async () => {

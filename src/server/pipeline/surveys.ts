@@ -149,13 +149,15 @@ export async function loadTemplates(surveyId: string): Promise<Template[]> {
   return rows.map((r) => ({ id: r.id, surveyId: r.surveyId, kind: r.kind, title: r.title, data: r.data }) as Template);
 }
 
+/** Puts a new library in place of the old one. When any template cannot be saved, the old library stays as it was. */
 export async function replaceTemplates(surveyId: string, templates: Template[]) {
   const db = await getDb();
-  await db.delete(schema.templates).where(eq(schema.templates.surveyId, surveyId));
   const createdAt = nowIso();
-  for (const [position, t] of templates.entries()) {
-    await db
-      .insert(schema.templates)
-      .values({ id: t.id, surveyId, position, kind: t.kind, title: t.title, data: t.data, createdAt });
-  }
+  // A batch is one transaction.
+  await db.batch([
+    db.delete(schema.templates).where(eq(schema.templates.surveyId, surveyId)),
+    ...templates.map((t, position) =>
+      db.insert(schema.templates).values({ id: t.id, surveyId, position, kind: t.kind, title: t.title, data: t.data, createdAt }),
+    ),
+  ]);
 }
