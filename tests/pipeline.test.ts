@@ -301,6 +301,40 @@ test("a draft without a start or with a link to nowhere is asked for again and n
   assert.ok(errors.some((e) => e.endsWith("flows refer to “N99”, which is not a step")));
 });
 
+test("a draft with no role selected takes nothing from the library", async () => {
+  const diagram = await createProcess({ name: "Returned bags", surveyId: "quillfeather-2026" });
+  await assert.rejects(generateDraft(diagram.id, { roleTemplateIds: [] }), /needs survey templates or a written description/);
+  assert.equal((await getProcess(diagram.id)).xml, diagram.xml);
+
+  const requests: LlmRequest[] = [];
+  const event = { templateId: null, executor: null, hypothesis: false, laneId: "L1" };
+  setAnswerer(async (request) => {
+    requests.push(request);
+    return says({
+      processName: "Returned bags",
+      lanes: [{ id: "L1", name: "Warehouse", kind: "human", roleTemplateId: null }],
+      nodes: [
+        { ...event, id: "N1", type: "start", name: "A café sends a bag back" },
+        { ...event, id: "N2", type: "task", name: "Weigh the bag", executor: "human" },
+        { ...event, id: "N3", type: "end", name: "The café gets its money back" },
+      ],
+      flows: [
+        { from: "N1", to: "N2", label: null, confidence: "stated" },
+        { from: "N2", to: "N3", label: null, confidence: "stated" },
+      ],
+      leftOut: [],
+      notes: [],
+    });
+  });
+  const description = "A café sends a bag back, the warehouse weighs it, and the café gets its money back.";
+  const result = await generateDraft(diagram.id, { roleTemplateIds: [], description });
+  setAnswerer(null);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0]!.user, /Roles from the survey \(JSON\):\n—\n\nTask templates from the survey \(JSON\):\n—$/);
+  assert.equal(result.lanes, 1);
+  assert.equal(result.steps, 1);
+});
+
 test("with a key the sample also gets a review link, without the comments on the recorded draft", async () => {
   process.env.OPENAI_API_KEY = "unused";
   setAnswerer(replay);
