@@ -122,3 +122,9 @@ test("an empty diagram has a pool, a lane and a start", async () => {
   assert.equal(graph.nodes.length, 1);
   assert.equal(graph.nodes[0]!.type, "start");
 });
+
+test("a stored diagram with too many unreadable parts is given up on, not read for minutes", async () => {
+  const withUnknown = (n: number) => graphToBpmnXml(sample).replace("</bpmn:process>", `${"\n<bpmn:unknown />".repeat(n)}</bpmn:process>`);
+  assert.equal((await bpmnXmlToGraph(withUnknown(500))).nodes.length, 6);
+  await assert.rejects(bpmnXmlToGraph(withUnknown(20_000)), /too many parts that are not BPMN/);
+});

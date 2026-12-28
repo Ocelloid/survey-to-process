@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { readJson, route } from "@/server/http";
+import { whyNotADiagram } from "@/lib/bpmn/xml-to-graph";
+import { badRequest, readJson, route } from "@/server/http";
 import { deleteProcess, getProcess, updateProcess } from "@/server/pipeline/processes";
 
 type P = { id: string };
@@ -15,6 +16,9 @@ const patchSchema = z.object({
 
 export const PUT = route<P>(async (req, { id }) => {
   const body = patchSchema.parse(await readJson(req));
+  // Anything else would replace the diagram with a text that the editor cannot open again.
+  const problem = body.xml === undefined ? null : await whyNotADiagram(body.xml);
+  if (problem) throw badRequest(`Not saved: the text ${problem}`);
   const process = await updateProcess(id, {
     name: body.name,
     description: body.description,

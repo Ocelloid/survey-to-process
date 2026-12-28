@@ -1,4 +1,4 @@
-import { BpmnModdle } from "bpmn-moddle";
+import { BpmnModdle, type ParseContext } from "bpmn-moddle";
 import type { PGraph, PNodeType } from "../types";
 import { readRoleProps, readStepProps, extensionModdle, type BoLike } from "./extension";
 
@@ -12,6 +12,7 @@ import { readRoleProps, readStepProps, extensionModdle, type BoLike } from "./ex
 type Bo = BoLike & {
   id: string;
   $type: string;
+  $instanceOf: (type: string) => boolean;
   name?: string;
   text?: string;
   flowElements?: Bo[];
@@ -24,6 +25,7 @@ type Bo = BoLike & {
   sourceRef?: Bo;
   targetRef?: Bo;
   rootElements?: Bo[];
+  diagrams?: Array<{ plane?: { bpmnElement?: Bo } }>;
 };
 
 const TYPE_MAP: Array<[RegExp, PNodeType]> = [
@@ -51,9 +53,62 @@ function collectLanes(lanes: Bo[] | undefined, acc: Bo[]): Bo[] {
   return acc;
 }
 
+class TooManyErrors extends Error {}
+
+/**
+ * Reads the XML and gives up on a file with too many parts that the parser cannot read. It skips each one
+ * with a warning, but to name the line it goes through the text from the start again: a file of 300 KB kept
+ * the server busy for 40 seconds. So the limit is lower when there are more lines to go through.
+ */
+async function parse(xml: string): Promise<Bo> {
+  const lines = xml.split(/\r\n?|\n/).length;
+  let left = Math.min(1000, 20_000_000 / lines);
+  const { rootElement } = await new BpmnModdle({ stp: extensionModdle }).fromXML(xml, "bpmn:Definitions", {
+    // The parser has no option for this. The root handler gets the context, and that is where warnings go.
+    handler(typeName) {
+      const root = Object.getPrototypeOf(this).handler.call(this, typeName);
+      let context: ParseContext;
+      return Object.defineProperty(root, "context", {
+        get: () => context,
+        set(next: ParseContext) {
+          const addWarning = next.addWarning.bind(next);
+          next.addWarning = (warning) => {
+            // Loose references are warnings too, but cost nothing.
+            if (warning.error && --left < 0) throw new TooManyErrors("The file has too many parts that are not BPMN");
+            addWarning(warning);
+          };
+          context = next;
+        },
+      });
+    },
+  });
+  return rootElement as Bo;
+}
+
+const isAny = (element: Bo, types: string[]) => types.some((type) => element.$instanceOf(type));
+
+/**
+ * Says why the editor could not open a text as a diagram, or null when it can. The editor reads with the
+ * same parser and then needs the diagram part of the file, where the shapes are: it lays nothing out by
+ * itself. The rules for that part are the ones of bpmn-js. Extensions of other tools and loose references
+ * are fine.
+ */
+export async function whyNotADiagram(xml: string): Promise<string | null> {
+  // No XML has a NUL character, and the database would cut the text at it.
+  const root = xml.includes("\0") ? null : await parse(xml).catch((error: unknown) => (error instanceof TooManyErrors ? error : null));
+  if (!root) return "does not look like BPMN";
+  if (root instanceof TooManyErrors) return "has too many parts that are not BPMN";
+  // The first diagram is the one that opens. When it does not say what it shows, that is the first process or collaboration.
+  const plane = root.diagrams?.[0]?.plane;
+  const shown = plane?.bpmnElement ?? root.rootElements?.find((element) => isAny(element, ["bpmn:Process", "bpmn:Collaboration"]));
+  if (!plane || !shown || !isAny(shown, ["bpmn:Process", "bpmn:SubProcess", "bpmn:Collaboration"])) {
+    return "has no diagram part, only the process itself, so the editor would have nothing to show";
+  }
+  return null;
+}
+
 export async function bpmnXmlToGraph(xml: string): Promise<PGraph> {
-  const moddle = new BpmnModdle({ stp: extensionModdle });
-  const { rootElement } = (await moddle.fromXML(xml)) as unknown as { rootElement: Bo };
+  const rootElement = await parse(xml);
   const roots = rootElement.rootElements ?? [];
   const collaboration = roots.find((r) => r.$type === "bpmn:Collaboration");
   const processes = roots.filter((r) => r.$type === "bpmn:Process");

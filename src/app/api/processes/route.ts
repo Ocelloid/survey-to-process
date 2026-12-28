@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { whyNotADiagram } from "@/lib/bpmn/xml-to-graph";
 import { badRequest, readJson, route } from "@/server/http";
 import { createProcess, listProcesses } from "@/server/pipeline/processes";
 
@@ -13,6 +14,7 @@ const createSchema = z.object({
 
 export const POST = route(async (req) => {
   const body = createSchema.parse(await readJson(req));
-  if (body.xml && !body.xml.includes("definitions")) throw badRequest("The file does not look like BPMN");
+  const problem = body.xml === undefined ? null : await whyNotADiagram(body.xml);
+  if (problem) throw badRequest(`The file ${problem}`);
   return { process: await createProcess(body) };
 });
