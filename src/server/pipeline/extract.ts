@@ -189,6 +189,27 @@ function templateId(surveyId: string, kind: Template["kind"], members: string[])
 }
 
 /**
+ * Gives every blocker template its id: it follows from the person and the title of every member.
+ * That may be the same for two templates, and two templates with one id cannot both be saved:
+ *   - the model gave a blocker twice and left the copies apart: they become one template;
+ *   - a person has one title for two conditions: the condition goes into the ids of both templates.
+ */
+function withOwnIds<T extends { members: BlockerRef[] }>(surveyId: string, groups: T[]): Array<T & { id: string }> {
+  const idOf = (members: BlockerRef[], key: (ref: BlockerRef) => string) => templateId(surveyId, "blocker", members.map(key));
+  // By id, and under it by the id that also has the conditions in it.
+  const alike = new Map<string, Map<string, T>>();
+  for (const group of groups) {
+    const id = idOf(group.members, ({ person, blocker }) => `${person.id}/${blocker.title}`);
+    const fullId = idOf(group.members, ({ person, blocker }) => JSON.stringify([person.id, blocker.title, blocker.condition]));
+    const same = alike.get(id) ?? new Map<string, T>();
+    const copy = same.get(fullId);
+    same.set(fullId, copy ? { ...copy, members: [...copy.members, ...group.members] } : group);
+    alike.set(id, same);
+  }
+  return [...alike].flatMap(([id, same]) => [...same].map(([fullId, group]) => ({ ...group, id: same.size > 1 ? fullId : id })));
+}
+
+/**
  * Turns the merged answer into templates. Whatever the model returns, every task and every blocker
  * ends up in exactly one template and every person in exactly one role.
  */
@@ -226,11 +247,14 @@ export function buildTemplates(
   const roleOfPerson = new Map(roles.flatMap((r) => r.members.map((m) => [m.person.id, r.id] as const)));
   const rolesOf = (persons: Person[]) => uniq(persons.flatMap((p) => roleOfPerson.get(p.id) ?? []));
 
-  const blockers = assignOnce(merged.blockerTemplates, refs.blockers, ({ key, blocker }) => ({
-    id: "",
-    title: blocker.title,
-    memberKeys: [key],
-  }));
+  const blockers = withOwnIds(
+    surveyId,
+    assignOnce(merged.blockerTemplates, refs.blockers, ({ key, blocker }) => ({
+      id: "",
+      title: blocker.title,
+      memberKeys: [key],
+    })),
+  );
 
   const taskTemplates = tasks.map(({ id, group, members }): Template => {
     const own = members.map((m) => m.task);
@@ -270,7 +294,7 @@ export function buildTemplates(
     return { id, surveyId, kind: "role", title: group.title, data };
   });
 
-  const blockerTemplates = blockers.map(({ group, members }): Template => {
+  const blockerTemplates = blockers.map(({ id, group, members }): Template => {
     const data: BlockerTemplateData = {
       condition: mostFrequent(members.map((m) => [m.blocker.condition]), 1)[0] ?? "",
       severity: members.map((m) => m.blocker.severity).sort((a, b) => SEVERITY_RANK[b] - SEVERITY_RANK[a])[0]!,
@@ -279,7 +303,6 @@ export function buildTemplates(
       taskTemplateIds: uniq(members.flatMap((m) => m.blocker.relatedTaskIds.flatMap((id) => templateOfTask.get(id) ?? []))),
       roleTemplateIds: rolesOf(members.map((m) => m.person)),
     };
-    const id = templateId(surveyId, "blocker", members.map((m) => `${m.person.id}/${m.blocker.title}`));
     return { id, surveyId, kind: "blocker", title: group.title, data };
   });
 
